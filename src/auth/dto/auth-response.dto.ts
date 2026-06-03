@@ -1,0 +1,32 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { Role } from '../../prisma';
+
+export class UserResponseDto {
+  @ApiProperty({
+    example: 'clx1234abcd5678',
+    description: 'Identifiant unique (CUID)',
+  })
+  id!: string;
+
+  @ApiProperty({ example: 'admin@school.com' })
+  email!: string;
+
+  @ApiProperty({
+    enum: Role,
+    example: Role.ADMIN,
+    description: 'Rôle dans le système',
+  })
+  role!: Role;
+}
+
+export class LoginResponseDto {
+  @ApiProperty({
+    example:
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjbHgxMjM0IiwiZW1haWwiOiJhZG1pbkBzY2hvb2wuY29tIiwicm9sZSI6IkFETUlOIn0.xxx',
+    description: 'Token JWT à utiliser dans le header Authorization (Bearer)',
+  })
+  access_token!: string;
+
+  @ApiProperty({ type: UserResponseDto })
+  user!: UserResponseDto;
+}

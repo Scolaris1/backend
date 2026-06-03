@@ -1,0 +1,283 @@
+/* ── Variables ─────────────────────────────────────── */
+:root {
+  --sm-primary: #1e40af;
+  --sm-primary-dark: #1e3a8a;
+  --sm-accent: #0ea5e9;
+  --sm-success: #059669;
+  --sm-surface: #f8fafc;
+  --sm-border: #e2e8f0;
+  --sm-text: #0f172a;
+  --sm-muted: #64748b;
+  --sm-radius: 10px;
+  --sm-font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* ── Base ──────────────────────────────────────────── */
+.swagger-ui {
+  font-family: var(--sm-font);
+  color: var(--sm-text);
+}
+
+.swagger-ui .wrapper {
+  max-width: 1280px;
+  padding: 0 1.5rem 3rem;
+}
+
+/* ── Topbar ────────────────────────────────────────── */
+.swagger-ui .topbar {
+  background: linear-gradient(135deg, var(--sm-primary) 0%, var(--sm-primary-dark) 100%);
+  padding: 14px 0;
+  box-shadow: 0 2px 12px rgba(30, 64, 175, 0.25);
+}
+
+.swagger-ui .topbar .download-url-wrapper {
+  display: none;
+}
+
+.swagger-ui .topbar-wrapper {
+  align-items: center;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.swagger-ui .topbar-wrapper img {
+  display: none;
+}
+
+.swagger-ui .topbar-wrapper::before {
+  content: '🏫';
+  font-size: 1.5rem;
+  margin-right: 0.6rem;
+}
+
+.swagger-ui .topbar-wrapper::after {
+  content: 'School Manager — Documentation API';
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ── Info / description ────────────────────────────── */
+.swagger-ui .information-container {
+  margin: 1.5rem 0 1rem;
+  padding: 1.5rem 1.75rem;
+  background: #fff;
+  border: 1px solid var(--sm-border);
+  border-radius: var(--sm-radius);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.swagger-ui .info .title {
+  font-size: 1.75rem !important;
+  font-weight: 700 !important;
+  color: var(--sm-primary) !important;
+}
+
+.swagger-ui .info .description {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--sm-text);
+}
+
+.swagger-ui .info .description h2 {
+  font-size: 1.1rem;
+  margin: 1.25rem 0 0.5rem;
+  color: var(--sm-primary-dark);
+  border-bottom: 2px solid var(--sm-accent);
+  padding-bottom: 0.35rem;
+  display: inline-block;
+}
+
+.swagger-ui .info .description table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+}
+
+.swagger-ui .info .description th,
+.swagger-ui .info .description td {
+  border: 1px solid var(--sm-border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.swagger-ui .info .description th {
+  background: var(--sm-surface);
+  font-weight: 600;
+}
+
+.swagger-ui .info .description blockquote {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  background: #eff6ff;
+  border-left: 4px solid var(--sm-accent);
+  border-radius: 0 var(--sm-radius) var(--sm-radius) 0;
+  color: var(--sm-primary-dark);
+}
+
+.swagger-ui .info .description code {
+  background: #f1f5f9;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.85em;
+  color: #be123c;
+}
+
+/* ── Guide rapide (injecté par JS) ─────────────────── */
+.sm-quickstart {
+  margin: 0 0 1.5rem;
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+  border: 1px solid #bfdbfe;
+  border-radius: var(--sm-radius);
+  box-shadow: 0 1px 4px rgba(30, 64, 175, 0.08);
+}
+
+.sm-quickstart h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--sm-primary-dark);
+}
+
+.sm-quickstart ol {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+  line-height: 1.7;
+  font-size: 0.9rem;
+}
+
+.sm-quickstart__hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--sm-muted);
+}
+
+.sm-quickstart__hint code {
+  background: #fff;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  border: 1px solid var(--sm-border);
+}
+
+/* ── Tags ──────────────────────────────────────────── */
+.swagger-ui .opblock-tag {
+  border-bottom: 1px solid var(--sm-border) !important;
+  font-size: 1.05rem !important;
+  font-weight: 600 !important;
+  color: var(--sm-text) !important;
+  padding: 1rem 0 !important;
+}
+
+.swagger-ui .opblock-tag[data-tag='Auth'] {
+  color: var(--sm-primary) !important;
+}
+
+/* ── Operations ────────────────────────────────────── */
+.swagger-ui .opblock.opblock-post {
+  border-color: var(--sm-success);
+  background: rgba(5, 150, 105, 0.04);
+}
+
+.swagger-ui .opblock.opblock-post .opblock-summary-method {
+  background: var(--sm-success);
+}
+
+.swagger-ui .opblock.opblock-get {
+  border-color: var(--sm-primary);
+  background: rgba(30, 64, 175, 0.04);
+}
+
+.swagger-ui .opblock.opblock-get .opblock-summary-method {
+  background: var(--sm-primary);
+}
+
+.swagger-ui .opblock {
+  border-radius: var(--sm-radius);
+  margin-bottom: 0.75rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.swagger-ui .opblock .opblock-summary-description {
+  font-weight: 500;
+}
+
+.swagger-ui .opblock-body pre {
+  border-radius: 6px;
+}
+
+/* ── Boutons ───────────────────────────────────────── */
+.swagger-ui .btn.authorize {
+  border-color: var(--sm-primary);
+  color: var(--sm-primary);
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.swagger-ui .btn.authorize svg {
+  fill: var(--sm-primary);
+}
+
+.swagger-ui .btn.execute {
+  background: var(--sm-primary);
+  border-color: var(--sm-primary);
+  border-radius: 6px;
+}
+
+.swagger-ui .btn.execute:hover {
+  background: var(--sm-primary-dark);
+}
+
+/* ── Toast notification ────────────────────────────── */
+.sm-toast {
+  display: none;
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  max-width: 360px;
+  padding: 0.85rem 1.25rem;
+  border-radius: var(--sm-radius);
+  font-size: 0.9rem;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15);
+  animation: sm-slide-in 0.3s ease;
+}
+
+.sm-toast--success {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+}
+
+.sm-toast--error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+@keyframes sm-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Responses ─────────────────────────────────────── */
+.swagger-ui .responses-inner h4,
+.swagger-ui .responses-inner h5 {
+  font-size: 0.85rem;
+}
+
+.swagger-ui table thead tr th {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
