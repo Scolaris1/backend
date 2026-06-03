@@ -1,0 +1,405 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── ENUMS ───────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  DIRECTION
+  SECRETAIRE
+  ENSEIGNANT
+  SURVEILLANT
+  PARENT
+  ELEVE
+}
+
+enum Genre {
+  MASCULIN
+  FEMININ
+}
+
+enum StatutAbsence {
+  NON_JUSTIFIEE
+  EN_ATTENTE
+  JUSTIFIEE
+  REFUSEE
+}
+
+enum StatutPaiement {
+  EN_ATTENTE
+  PAYE
+  PARTIEL
+  EN_RETARD
+}
+
+enum TypeSanction {
+  AVERTISSEMENT
+  RETENUE
+  EXCLUSION_TEMPORAIRE
+  EXCLUSION_DEFINITIVE
+}
+
+enum TypeNotification {
+  ABSENCE
+  NOTE
+  MESSAGE
+  PAIEMENT
+  DISCIPLINE
+  INFO
+}
+
+// ─── UTILISATEUR ─────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String
+  role          Role
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations selon le rôle
+  enseignant    Enseignant?
+  parent        Parent?
+  eleve         Eleve?
+  
+  // Messagerie
+  messagesEnvoyes   Message[] @relation("Expediteur")
+  messagesRecus     Message[] @relation("Destinataire")
+  
+  // Notifications
+  notifications     Notification[]
+}
+
+// ─── ENSEIGNANT ───────────────────────────────────────
+
+model Enseignant {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  user          User      @relation(fields: [userId], references: [id])
+  
+  nom           String
+  prenom        String
+  telephone     String?
+  genre         Genre
+  dateNaissance DateTime?
+  adresse       String?
+  
+  // Relations pédagogiques
+  matiereClasses    MatiereClasse[]
+  absencesSaisies   Absence[]
+  notes             Note[]
+  createdAt     DateTime  @default(now())
+}
+
+// ─── PARENT ───────────────────────────────────────────
+
+model Parent {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  user          User      @relation(fields: [userId], references: [id])
+  
+  nom           String
+  prenom        String
+  telephone     String
+  genre         Genre
+  adresse       String?
+  profession    String?
+  
+  // Un parent peut avoir plusieurs enfants
+  eleves        EleveParent[]
+  
+  // Justificatifs soumis
+  justificatifs Justificatif[]
+  
+  createdAt     DateTime  @default(now())
+}
+
+// ─── ELEVE ────────────────────────────────────────────
+
+model Eleve {
+  id              String    @id @default(cuid())
+  userId          String?   @unique
+  user            User?     @relation(fields: [userId], references: [id])
+  
+  matricule       String    @unique
+  nom             String
+  prenom          String
+  dateNaissance   DateTime
+  lieuNaissance   String?
+  genre           Genre
+  photo           String?
+  
+  // Infos médicales
+  groupeSanguin   String?
+  allergies       String?
+  infosMedicales  String?
+  
+  // Classe actuelle
+  classeId        String?
+  classe          Classe?   @relation(fields: [classeId], references: [id])
+  
+  // Relations
+  parents         EleveParent[]
+  absences        Absence[]
+  notes           Note[]
+  sanctions       Sanction[]
+  paiements       Paiement[]
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+// Relation Many-to-Many Eleve <-> Parent
+model EleveParent {
+  id          String  @id @default(cuid())
+  eleveId     String
+  parentId    String
+  lienParente String  // "père", "mère", "tuteur", etc.
+  estTuteurLegal Boolean @default(false)
+  
+  eleve       Eleve   @relation(fields: [eleveId], references: [id])
+  parent      Parent  @relation(fields: [parentId], references: [id])
+  
+  @@unique([eleveId, parentId])
+}
+
+// ─── STRUCTURE SCOLAIRE ───────────────────────────────
+
+model AnneeScolaire {
+  id          String    @id @default(cuid())
+  libelle     String    // "2024-2025"
+  dateDebut   DateTime
+  dateFin     DateTime
+  estActive   Boolean   @default(false)
+  
+  classes     Classe[]
+  periodes    Periode[]
+}
+
+model Niveau {
+  id          String    @id @default(cuid())
+  nom         String    // "6ème", "5ème", "Terminale"
+  ordre       Int       // Pour le tri
+  classes     Classe[]
+}
+
+model Classe {
+  id              String    @id @default(cuid())
+  nom             String    // "6ème A", "Terminale S"
+  capaciteMax     Int       @default(40)
+  
+  niveauId        String
+  niveau          Niveau    @relation(fields: [niveauId], references: [id])
+  
+  anneeScolaireId String
+  anneeScolaire   AnneeScolaire @relation(fields: [anneeScolaireId], references: [id])
+  
+  eleves          Eleve[]
+  matiereClasses  MatiereClasse[]
+  emploiDuTemps   CreneauHoraire[]
+}
+
+model Matiere {
+  id              String    @id @default(cuid())
+  nom             String    // "Mathématiques"
+  code            String    @unique // "MATH"
+  couleur         String?   // Pour l'EDT
+  
+  matiereClasses  MatiereClasse[]
+}
+
+// Quelle matière est enseignée dans quelle classe par quel enseignant
+model MatiereClasse {
+  id              String    @id @default(cuid())
+  coefficient     Float     @default(1)
+  
+  matiereId       String
+  matiere         Matiere   @relation(fields: [matiereId], references: [id])
+  
+  classeId        String
+  classe          Classe    @relation(fields: [classeId], references: [id])
+  
+  enseignantId    String
+  enseignant      Enseignant @relation(fields: [enseignantId], references: [id])
+  
+  notes           Note[]
+  creneaux        CreneauHoraire[]
+  cahierTextes    CahierTexte[]
+  
+  @@unique([matiereId, classeId])
+}
+
+// ─── EMPLOI DU TEMPS ──────────────────────────────────
+
+model CreneauHoraire {
+  id              String    @id @default(cuid())
+  jourSemaine     Int       // 1=Lundi, 5=Vendredi
+  heureDebut      String    // "08:00"
+  heureFin        String    // "09:00"
+  salle           String?
+  
+  classeId        String
+  classe          Classe    @relation(fields: [classeId], references: [id])
+  
+  matiereClasseId String
+  matiereClasse   MatiereClasse @relation(fields: [matiereClasseId], references: [id])
+}
+
+// ─── NOTES ET ÉVALUATIONS ────────────────────────────
+
+model Periode {
+  id              String    @id @default(cuid())
+  nom             String    // "Trimestre 1"
+  dateDebut       DateTime
+  dateFin         DateTime
+  
+  anneeScolaireId String
+  anneeScolaire   AnneeScolaire @relation(fields: [anneeScolaireId], references: [id])
+  
+  notes           Note[]
+}
+
+model Note {
+  id              String    @id @default(cuid())
+  valeur          Float     // La note (ex: 14.5)
+  appreciation    String?
+  
+  eleveId         String
+  eleve           Eleve     @relation(fields: [eleveId], references: [id])
+  
+  matiereClasseId String
+  matiereClasse   MatiereClasse @relation(fields: [matiereClasseId], references: [id])
+  
+  periodeId       String
+  periode         Periode   @relation(fields: [periodeId], references: [id])
+  
+  enseignantId    String
+  enseignant      Enseignant @relation(fields: [enseignantId], references: [id])
+  
+  createdAt       DateTime  @default(now())
+}
+
+// ─── ABSENCES ─────────────────────────────────────────
+
+model Absence {
+  id              String        @id @default(cuid())
+  date            DateTime
+  heureDebut      String?
+  heureFin        String?
+  motif           String?
+  statut          StatutAbsence @default(NON_JUSTIFIEE)
+  
+  eleveId         String
+  eleve           Eleve         @relation(fields: [eleveId], references: [id])
+  
+  enseignantId    String?
+  enseignant      Enseignant?   @relation(fields: [enseignantId], references: [id])
+  
+  justificatif    Justificatif?
+  
+  createdAt       DateTime      @default(now())
+}
+
+model Justificatif {
+  id              String    @id @default(cuid())
+  motif           String
+  fichierUrl      String?   // Pièce jointe
+  
+  absenceId       String    @unique
+  absence         Absence   @relation(fields: [absenceId], references: [id])
+  
+  parentId        String
+  parent          Parent    @relation(fields: [parentId], references: [id])
+  
+  createdAt       DateTime  @default(now())
+}
+
+// ─── VIE SCOLAIRE ─────────────────────────────────────
+
+model Sanction {
+  id              String        @id @default(cuid())
+  type            TypeSanction
+  motif           String
+  description     String?
+  dateDebut       DateTime
+  dateFin         DateTime?
+  
+  eleveId         String
+  eleve           Eleve         @relation(fields: [eleveId], references: [id])
+  
+  createdAt       DateTime      @default(now())
+}
+
+// ─── CAHIER DE TEXTE ──────────────────────────────────
+
+model CahierTexte {
+  id              String    @id @default(cuid())
+  date            DateTime
+  contenuCours    String?
+  devoirs         String?
+  
+  matiereClasseId String
+  matiereClasse   MatiereClasse @relation(fields: [matiereClasseId], references: [id])
+  
+  createdAt       DateTime  @default(now())
+}
+
+// ─── MESSAGERIE ───────────────────────────────────────
+
+model Message {
+  id              String    @id @default(cuid())
+  sujet           String?
+  contenu         String
+  lu              Boolean   @default(false)
+  
+  expediteurId    String
+  expediteur      User      @relation("Expediteur", fields: [expediteurId], references: [id])
+  
+  destinataireId  String
+  destinataire    User      @relation("Destinataire", fields: [destinataireId], references: [id])
+  
+  createdAt       DateTime  @default(now())
+}
+
+// ─── NOTIFICATIONS ────────────────────────────────────
+
+model Notification {
+  id              String            @id @default(cuid())
+  type            TypeNotification
+  titre           String
+  message         String
+  lu              Boolean           @default(false)
+  lienAction      String?
+  
+  userId          String
+  user            User              @relation(fields: [userId], references: [id])
+  
+  createdAt       DateTime          @default(now())
+}
+
+// ─── FINANCES ─────────────────────────────────────────
+
+model Paiement {
+  id              String          @id @default(cuid())
+  montant         Float
+  montantPaye     Float           @default(0)
+  statut          StatutPaiement  @default(EN_ATTENTE)
+  description     String
+  dateEcheance    DateTime
+  datePaiement    DateTime?
+  modePaiement    String?         // "espèces", "virement", "mobile money"
+  referencePaiement String?
+  
+  eleveId         String
+  eleve           Eleve           @relation(fields: [eleveId], references: [id])
+  
+  createdAt       DateTime        @default(now())
+}
