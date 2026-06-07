@@ -1,1 +1,1 @@
-export { PrismaClient, Role } from '../generated/prisma/client';
+export { PrismaClient, Role, Genre } from '../generated/prisma/client';

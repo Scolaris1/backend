@@ -17,6 +17,18 @@ export class UserResponseDto {
     description: 'Rôle dans le système',
   })
   role!: Role;
+
+  @ApiProperty({ example: 'Admin', required: false })
+  nom?: string;
+
+  @ApiProperty({ example: 'Jean', required: false })
+  prenom?: string;
+
+  @ApiProperty({
+    example: '/dashboard?role=ADMIN',
+    description: 'Chemin de redirection frontend selon le rôle',
+  })
+  redirectTo!: string;
 }
 
 export class LoginResponseDto {

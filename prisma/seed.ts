@@ -17,13 +17,24 @@ async function main() {
 
   await prisma.user.upsert({
     where: { email: 'admin@school.com' },
-    update: { password, role: Role.ADMIN, isActive: true },
+    update: {
+      password,
+      role: Role.ADMIN,
+      isActive: true,
+      isVerified: true,
+    },
     create: {
       email: 'admin@school.com',
       password,
       role: Role.ADMIN,
       isActive: true,
+      isVerified: true,
     },
+  });
+
+  await prisma.user.updateMany({
+    where: { password: { not: null } },
+    data: { isActive: true, isVerified: true },
   });
 
   console.log('Compte admin prêt pour Swagger UI :');
