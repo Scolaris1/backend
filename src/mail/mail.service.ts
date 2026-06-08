@@ -39,7 +39,9 @@ export class MailService {
   private transporterFailed = false;
 
   private get frontendUrl(): string {
-    return process.env.FRONTEND_URL?.split(',')[0]?.trim() ?? 'http://localhost:3000';
+    return (
+      process.env.FRONTEND_URL?.split(',')[0]?.trim() ?? 'http://localhost:3000'
+    );
   }
 
   private isDev(): boolean {
@@ -105,14 +107,14 @@ export class MailService {
       ${this.ctaButton(setupUrl, 'Activer mon compte')}
       ${this.infoBox([
         'Ce lien est valable <strong>72 heures</strong>.',
-        'Il ne peut être utilisé <strong>qu\'une seule fois</strong>.',
-        'Si vous ne l\'utilisez pas à temps, contactez l\'administration pour un nouveau lien.',
+        "Il ne peut être utilisé <strong>qu'une seule fois</strong>.",
+        "Si vous ne l'utilisez pas à temps, contactez l'administration pour un nouveau lien.",
       ])}
     `);
 
     return this.send({
       to: data.to,
-      subject: '🏫 Scolaris — Activez votre compte',
+      subject: 'Scolaris — Activez votre compte',
       html,
       actionUrl: setupUrl,
       logLabel: 'INVITATION',
@@ -139,7 +141,7 @@ export class MailService {
       ${this.ctaButton(resetUrl, 'Réinitialiser mon mot de passe')}
       ${this.infoBox([
         'Ce lien est valable <strong>15 minutes</strong> seulement.',
-        'Si vous n\'avez pas demandé cette réinitialisation, ignorez cet email.',
+        "Si vous n'avez pas demandé cette réinitialisation, ignorez cet email.",
         'Votre mot de passe actuel reste inchangé tant que vous ne cliquez pas.',
       ])}
     `);
